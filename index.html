@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$QBTC — Quantum Safe Bitcoin</title>
+<meta name="description" content="Inspired by Quantum Technology. Powered by Solana. Driven by Community.">
+<meta name="theme-color" content="#050507">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@500;800&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{margin:0;background:#050507}
+  html{scroll-behavior:smooth}
+  body{font-family:'Syne',system-ui,sans-serif;color:#F5F5F7;min-height:100vh;background-color:#050507;-webkit-font-smoothing:antialiased}
+  a{text-decoration:none;color:inherit}
+  ::selection{background:#F7931A;color:#050507}
+
+  .qbtc-display{font-family:'Syne',system-ui,sans-serif;font-weight:800}
+  .qbtc-body{font-family:'Syne',system-ui,sans-serif;font-weight:500}
+  .qbtc-mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace}
+
+  /* Header */
+  .qbtc-header{position:fixed;top:0;left:0;right:0;z-index:40;background-color:rgba(5,5,7,.7);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.08)}
+  .qbtc-header-inner{position:relative;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;height:64px;max-width:1280px;margin:0 auto;padding:0 20px;white-space:nowrap}
+  @media (min-width:640px){.qbtc-header-inner{padding:0 32px}}
+  .qbtc-logo{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;flex-shrink:0}
+  .qbtc-wordmark{font-size:18px;letter-spacing:-.025em;color:#F5F5F7}
+  .qbtc-nav{display:none;flex-wrap:nowrap;white-space:nowrap;align-items:center;gap:36px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+  @media (min-width:768px){.qbtc-nav{display:flex}}
+  .qbtc-nav a{color:#8E8E93;font-size:12px;letter-spacing:.14em;text-transform:uppercase;transition:color .2s}
+  .qbtc-nav a:hover{color:#F7931A}
+  .qbtc-right{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;flex-shrink:0}
+  .qbtc-x{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border:1px solid rgba(255,255,255,.1);color:#F5F5F7;transition:color .2s,border-color .2s}
+  .qbtc-x:hover{color:#F7931A;border-color:rgba(247,147,26,.6)}
+  .qbtc-x svg{width:16px;height:16px}
+  .qbtc-cta-sm{background-color:#F7931A;color:#050507;font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;border-radius:8px;padding:8px 16px;white-space:nowrap;box-shadow:0 0 24px rgba(247,147,26,.55),0 0 3px rgba(247,147,26,.9);transition:filter .2s}
+  .qbtc-cta-sm:hover{filter:brightness(1.1)}
+
+  /* Hero */
+  .qbtc-hero{position:relative;isolation:isolate;min-height:100vh;overflow:hidden;background-color:#050507;padding-top:64px}
+  .qbtc-ambient{position:absolute;inset:0;z-index:0;pointer-events:none;background:
+    radial-gradient(ellipse 32% 54% at 80% 48%, rgba(247,147,26,.30) 0%, rgba(255,107,0,.10) 45%, rgba(5,5,7,0) 75%),
+    radial-gradient(ellipse 20% 34% at 76% 68%, rgba(255,107,0,.12) 0%, rgba(5,5,7,0) 70%)}
+  .qbtc-grain{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:.09;background-size:220px 220px;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+  .qbtc-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr);gap:40px;align-items:center;max-width:1280px;margin:0 auto;min-height:calc(100vh - 4rem);padding:56px 20px}
+  @media (min-width:640px){.qbtc-grid{padding-left:32px;padding-right:32px}}
+  .qbtc-left{grid-column:1/-1;position:relative;z-index:10;min-width:0}
+  .qbtc-core{grid-column:1/-1;position:relative;width:100%;height:440px;min-height:420px;overflow:hidden;pointer-events:none}
+  @media (min-width:1024px){
+    .qbtc-grid{grid-template-columns:repeat(12,minmax(0,1fr));gap:24px}
+    .qbtc-left{grid-column:span 7}
+    .qbtc-core{grid-column:span 5;height:600px}
+  }
+
+  /* Entrance animations */
+  @keyframes qbtcRise{from{opacity:0;transform:translateY(28px);filter:blur(8px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+  @keyframes qbtcCoreIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+  .rise{opacity:0;animation:qbtcRise 1s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(.15s + var(--i,0) * .11s)}
+  .core-in{opacity:0;animation:qbtcCoreIn 1.4s cubic-bezier(.16,1,.3,1) .35s forwards}
+  @keyframes qbtcShine{from{background-position:0% 50%}to{background-position:100% 50%}}
+  @keyframes qbtcPing{75%,100%{transform:scale(2);opacity:0}}
+
+  .qbtc-badge{display:inline-flex;align-items:center;gap:12px;border:1px solid rgba(255,255,255,.1);background-color:rgba(255,255,255,.03);padding:8px 14px;font-size:11px;letter-spacing:.14em;color:#F5F5F7}
+  .qbtc-dot{position:relative;display:inline-flex;width:8px;height:8px}
+  .qbtc-dot i{display:block;border-radius:9999px;background-color:#FF6B00}
+  .qbtc-dot i:first-child{position:absolute;inset:0;opacity:.75;animation:qbtcPing 1s cubic-bezier(0,0,.2,1) infinite}
+  .qbtc-dot i:last-child{position:relative;width:8px;height:8px}
+
+  h1.qbtc-h1{margin:28px 0 0;font-size:3rem;line-height:.95;letter-spacing:-.04em;color:#F5F5F7}
+  @media (min-width:640px){h1.qbtc-h1{font-size:3.75rem}}
+  @media (min-width:1024px){h1.qbtc-h1{font-size:4.5rem}}
+  .qbtc-shine{display:inline;background-image:linear-gradient(100deg,#FFF1D0 0%,#F7931A 35%,#FF6B00 60%,#F7931A 80%,#FFF1D0 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone;animation:qbtcShine 6s linear infinite alternate}
+
+  .qbtc-sub{margin:28px 0 0;max-width:36rem;font-size:1rem;line-height:1.625;color:#A1A1AA}
+  @media (min-width:640px){.qbtc-sub{font-size:1.125rem}}
+
+  .qbtc-ctas{margin-top:36px;display:flex;flex-direction:column;gap:16px}
+  @media (min-width:640px){.qbtc-ctas{flex-direction:row;align-items:center}}
+
+  .qbtc-buy{display:inline-flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap;background-color:#F7931A;color:#050507;border-radius:8px;padding:16px 28px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 0 40px rgba(247,147,26,.6),0 0 6px rgba(247,147,26,.9);will-change:transform}
+  .qbtc-buy svg{width:16px;height:16px;transition:transform .3s}
+  .qbtc-buy:hover svg{transform:translate(2px,-2px)}
+
+  .qbtc-copy{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:280px;padding:16px 20px;font-size:13px;border-radius:8px;cursor:pointer;border:1px solid rgba(255,255,255,.15);background-color:rgba(255,255,255,.03);color:#F5F5F7;font-weight:400;transition:all .2s,transform .12s}
+  .qbtc-copy:hover{border-color:rgba(247,147,26,.6);background-color:rgba(255,255,255,.06)}
+  .qbtc-copy:active{transform:scale(.97)}
+  .qbtc-copy svg{width:16px;height:16px}
+  .qbtc-copy .ic-copy{color:#F7931A}
+  .qbtc-copy.is-copied{border-color:rgba(182,227,75,.6);background-color:rgba(182,227,75,.1);color:#C9EA5E;font-weight:600}
+
+  .qbtc-trust{margin-top:48px;border-top:1px solid rgba(255,255,255,.1);padding-top:20px}
+  .qbtc-trust p{margin:0;font-size:11px;line-height:24px;letter-spacing:.06em;color:#8E8E93}
+
+  /* Core HUD */
+  .qbtc-hud{display:none;position:absolute;inset:0}
+  @media (min-width:1024px){.qbtc-hud{display:block}}
+  .qbtc-hud .tr{position:absolute;right:20px;top:16px;font-size:10px;letter-spacing:.15em;color:#8E8E93}
+  .qbtc-hud .bl{position:absolute;left:20px;bottom:16px;font-size:10px;line-height:20px;letter-spacing:.15em;color:#8E8E93}
+  .qbtc-hud .bl span{color:#F7931A}
+
+  .qbtc-watermark{position:fixed;bottom:16px;right:16px;z-index:50;pointer-events:none;user-select:none;-webkit-user-select:none;border:1px solid rgba(255,255,255,.1);background-color:rgba(0,0,0,.6);padding:6px 12px;font-size:10px;letter-spacing:.1em;color:#8E8E93;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+
+  @media (prefers-reduced-motion: reduce){
+    .rise,.core-in{animation:none;opacity:1;transform:none;filter:none}
+    .qbtc-shine{animation:none}
+    .qbtc-dot i:first-child{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="qbtc-header">
+  <div class="qbtc-header-inner">
+    <a href="#top" class="qbtc-logo" aria-label="$QBTC home">
+      <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <g stroke-width="1.3">
+          <ellipse cx="16" cy="16" rx="13.5" ry="5.2" stroke="#F7931A"/>
+          <ellipse cx="16" cy="16" rx="13.5" ry="5.2" stroke="#FF6B00" transform="rotate(60 16 16)"/>
+          <ellipse cx="16" cy="16" rx="13.5" ry="5.2" stroke="#F5F5F7" stroke-opacity="0.8" transform="rotate(120 16 16)"/>
+        </g>
+        <path d="M16 8 L24 16 L16 24 L8 16 Z" fill="#F7931A"/>
+        <path d="M14 12.6h2.6a1.7 1.7 0 0 1 0 3.4H14zM14 16h3a1.8 1.8 0 0 1 0 3.6H14z" fill="#050507"/>
+      </svg>
+      <span class="qbtc-display qbtc-wordmark">$QBTC</span>
+    </a>
+
+    <nav class="qbtc-nav qbtc-mono" aria-label="Primary">
+      <a href="#about">About</a>
+      <a href="#quantum-tech">Quantum Tech</a>
+      <a href="#tokenomics">Tokenomics</a>
+      <a href="#roadmap">Roadmap</a>
+    </nav>
+
+    <div class="qbtc-right">
+      <a class="qbtc-x" href="https://x.com/QuantumSafeBTC" target="_blank" rel="noopener noreferrer" aria-label="QBTC on X">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </a>
+      <a class="qbtc-cta-sm qbtc-mono" href="https://pump.fun/coin/6XEE4YaxNArfMdh9KMqen9UgpwuMSCydY2mB5o31pump" target="_blank" rel="noopener noreferrer">Buy $QBTC</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="top" class="qbtc-hero">
+    <div class="qbtc-ambient" aria-hidden="true"></div>
+    <div class="qbtc-grain" aria-hidden="true"></div>
+
+    <div class="qbtc-grid">
+      <div class="qbtc-left">
+        <div class="rise" style="--i:0">
+          <span class="qbtc-badge qbtc-mono">
+            <span class="qbtc-dot"><i></i><i></i></span>
+            LIVE ON SOLANA • POST-QUANTUM PROTOCOL
+          </span>
+        </div>
+
+        <h1 class="qbtc-h1 qbtc-display rise" style="--i:1">THE NEXT ERA OF <span class="qbtc-shine">BITCOIN CULTURE.</span></h1>
+
+        <p class="qbtc-sub qbtc-body rise" style="--i:2">Inspired by Quantum Technology. Powered by Solana. Driven by Community.</p>
+
+        <div class="qbtc-ctas rise" style="--i:3">
+          <a id="buyBtn" class="qbtc-buy qbtc-mono" href="https://pump.fun/coin/6XEE4YaxNArfMdh9KMqen9UgpwuMSCydY2mB5o31pump" target="_blank" rel="noopener noreferrer">
+            Buy $QBTC
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+          </a>
+
+          <button id="copyBtn" type="button" class="qbtc-copy qbtc-mono" aria-live="polite">
+            <svg class="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            <span id="copyLabel">Copy CA: 6XEE...31pump</span>
+          </button>
+        </div>
+
+        <div class="qbtc-trust rise" style="--i:4">
+          <p class="qbtc-mono">Quantum-Resistant Narrative • 100% Community Driven • Zero Tax</p>
+        </div>
+      </div>
+
+      <div class="qbtc-core core-in">
+        <div id="core" style="position:relative;width:100%;height:100%;min-height:420px;pointer-events:none">
+          <canvas id="qcanvas" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;display:block"></canvas>
+          <div class="qbtc-hud qbtc-mono">
+            <div class="tr">MOVE TO OBSERVE • PRESS TO ENTANGLE</div>
+            <div class="bl">
+              <div>ORBITAL VELOCITY <span id="hudVel">1.00x</span></div>
+              <div>STATE <span id="hudState">STABLE</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="qbtc-watermark qbtc-mono">CONCEPT PREVIEW • DESIGNED BY BYFILIPMORRIS</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var CA = "6XEE4YaxNArfMdh9KMqen9UgpwuMSCydY2mB5o31pump";
+
+  /* ---------- Copy CA ---------- */
+  var copyBtn = document.getElementById("copyBtn");
+  var copyTimer = null;
+  var COPY_HTML = copyBtn.innerHTML;
+  var COPIED_HTML =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copied!</span>';
+
+  function fallbackCopy() {
+    var t = document.createElement("textarea");
+    t.value = CA;
+    t.style.position = "fixed";
+    t.style.opacity = "0";
+    document.body.appendChild(t);
+    t.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(t);
+  }
+
+  function showCopied() {
+    copyBtn.classList.add("is-copied");
+    copyBtn.innerHTML = COPIED_HTML;
+    if (copyTimer) clearTimeout(copyTimer);
+    copyTimer = setTimeout(function () {
+      copyBtn.classList.remove("is-copied");
+      copyBtn.innerHTML = COPY_HTML;
+    }, 2000);
+  }
+
+  copyBtn.addEventListener("click", function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(CA).catch(fallbackCopy).then(showCopied);
+    } else {
+      fallbackCopy();
+      showCopied();
+    }
+  });
+
+  /* ---------- Magnetic Buy button ---------- */
+  (function () {
+    var btn = document.getElementById("buyBtn");
+    var tx = 0, ty = 0, cx = 0, cy = 0, vx = 0, vy = 0, scale = 1, raf = 0;
+    function apply() { btn.style.transform = "translate(" + cx.toFixed(2) + "px," + cy.toFixed(2) + "px) scale(" + scale + ")"; }
+    function tick() {
+      var k = 0.18, d = 0.72;
+      vx = (vx + (tx - cx) * k) * d;
+      vy = (vy + (ty - cy) * k) * d;
+      cx += vx; cy += vy;
+      apply();
+      if (Math.abs(tx - cx) > 0.05 || Math.abs(ty - cy) > 0.05 || Math.abs(vx) > 0.05 || Math.abs(vy) > 0.05) {
+        raf = requestAnimationFrame(tick);
+      } else { raf = 0; cx = tx; cy = ty; apply(); }
+    }
+    function kick() { if (!raf) raf = requestAnimationFrame(tick); }
+    btn.addEventListener("mousemove", function (e) {
+      var r = btn.getBoundingClientRect();
+      // measure against the untransformed centre
+      var mx = r.left + r.width / 2 - cx, my = r.top + r.height / 2 - cy;
+      tx = (e.clientX - mx) * 0.22;
+      ty = (e.clientY - my) * 0.22 - 3;
+      kick();
+    });
+    btn.addEventListener("mouseleave", function () { tx = 0; ty = 0; scale = 1; kick(); });
+    btn.addEventListener("pointerdown", function () { scale = 0.97; apply(); });
+    window.addEventListener("pointerup", function () { if (scale !== 1) { scale = 1; apply(); } });
+  })();
+
+  /* ---------- Quantum Core canvas ---------- */
+  var wrap = document.getElementById("core");
+  var canvas = document.getElementById("qcanvas");
+  var velEl = document.getElementById("hudVel");
+  var stateEl = document.getElementById("hudState");
+  var ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var motionScale = reduce ? 0.15 : 1;
+  var TAU = Math.PI * 2;
+  function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+  var PALETTE = [[247, 147, 26], [255, 107, 0], [245, 245, 247]];
+  var cols = PALETTE.map(function (c) { return "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")"; });
+
+  var w = 1, h = 1, R = 100, F = 420, midX = 0, midY = 0;
+
+  var N = 1500;
+  var GOLDEN = Math.PI * (3 - Math.sqrt(5));
+  var pts = [];
+  for (var i = 0; i < N; i++) {
+    var y = 1 - ((i + 0.5) / N) * 2;
+    var r = Math.sqrt(1 - y * y);
+    var th = GOLDEN * i;
+    var k = 0.9 + Math.random() * 0.1;
+    var rnd = Math.random();
+    pts.push({
+      ux: Math.cos(th) * r * k,
+      uy: y * k,
+      uz: Math.sin(th) * r * k,
+      s: 0.6 + Math.random() * 1.3,
+      c: rnd < 0.6 ? 0 : rnd < 0.9 ? 1 : 2,
+      ph: Math.random() * TAU,
+      ox: 0, oy: 0, vx: 0, vy: 0
+    });
+  }
+  pts.sort(function (a, b) { return a.c - b.c; });
+
+  var sx = new Float32Array(N), sy = new Float32Array(N), sz = new Float32Array(N), sk = new Float32Array(N);
+
+  var ringDefs = [
+    { a: 1.55, b: 0.6,  rx: 1.15,  rz: 0.35,  spin: 0.42,  c: 0 },
+    { a: 1.38, b: 0.52, rx: -0.95, rz: 2.2,   spin: -0.34, c: 1 },
+    { a: 1.75, b: 0.38, rx: 0.25,  rz: -0.95, spin: 0.26,  c: 2 }
+  ];
+  var SEG = 96;
+  function ringPoint(d, t) {
+    var x = Math.cos(t) * d.a;
+    var yy = Math.sin(t) * d.b;
+    var y1 = yy * Math.cos(d.rx);
+    var z1 = yy * Math.sin(d.rx);
+    var x2 = x * Math.cos(d.rz) - y1 * Math.sin(d.rz);
+    var y2 = x * Math.sin(d.rz) + y1 * Math.cos(d.rz);
+    return [x2, y2, z1];
+  }
+  var ringBase = ringDefs.map(function (d) {
+    var arr = new Float32Array((SEG + 1) * 3);
+    for (var j = 0; j <= SEG; j++) {
+      var p = ringPoint(d, (j / SEG) * TAU);
+      arr[j * 3] = p[0]; arr[j * 3 + 1] = p[1]; arr[j * 3 + 2] = p[2];
+    }
+    return arr;
+  });
+  var ringX = ringDefs.map(function () { return new Float32Array(SEG + 1); });
+  var ringY = ringDefs.map(function () { return new Float32Array(SEG + 1); });
+  var ringZ = ringDefs.map(function () { return new Float32Array(SEG + 1); });
+
+  var NS = 6, TR = 10;
+  var satX = new Float32Array(NS * TR), satY = new Float32Array(NS * TR), satZ = new Float32Array(NS * TR), satK = new Float32Array(NS * TR);
+
+  var coreVerts = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+  var coreX = new Float32Array(6), coreY = new Float32Array(6);
+
+  var cY = 1, sY = 0, cX = 1, sX = 0;
+  var P = { x: 0, y: 0, z: 0, k: 1 };
+  function project(x, y, z) {
+    var x1 = x * cY + z * sY;
+    var z1 = -x * sY + z * cY;
+    var y2 = y * cX - z1 * sX;
+    var z2 = y * sX + z1 * cX;
+    var kk = F / (F + z2);
+    P.x = midX + x1 * kk;
+    P.y = midY + y2 * kk;
+    P.z = z2;
+    P.k = kk;
+  }
+
+  var ptr = { x: 0, y: 0, inside: false, down: false };
+  function onMove(e) {
+    var rc = wrap.getBoundingClientRect();
+    ptr.x = e.clientX - rc.left;
+    ptr.y = e.clientY - rc.top;
+    ptr.inside = ptr.x >= 0 && ptr.y >= 0 && ptr.x <= rc.width && ptr.y <= rc.height;
+  }
+  function onDown(e) { onMove(e); ptr.down = ptr.inside; }
+  function onUp(e) { ptr.down = false; if (e.pointerType === "touch") ptr.inside = false; }
+  function onLeave() { ptr.inside = false; ptr.down = false; }
+
+  function resize() {
+    var rc = wrap.getBoundingClientRect();
+    w = Math.max(1, rc.width);
+    h = Math.max(1, rc.height);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    R = Math.min(w, h) * 0.27;
+    F = R * 4.2;
+    midX = w / 2;
+    midY = h / 2;
+  }
+
+  var last = performance.now(), time = 0, rotY = 0.6, tiltX = 0.22, offY = 0, boost = 0, orbit = 0;
+  var raf = 0, running = false, hudT = 0;
+
+  function drawSide(back) {
+    ctx.globalCompositeOperation = "lighter";
+    ctx.lineCap = "round";
+
+    for (var ri = 0; ri < ringDefs.length; ri++) {
+      var d = ringDefs[ri];
+      var rx = ringX[ri], ry = ringY[ri], rz = ringZ[ri];
+      ctx.strokeStyle = cols[d.c];
+      for (var j = 0; j < SEG; j++) {
+        var z = (rz[j] + rz[j + 1]) / 2;
+        if ((z > 0) !== back) continue;
+        ctx.globalAlpha = clamp(0.55 - (z / (R * 1.8)) * 0.5, 0.15, 1);
+        ctx.lineWidth = back ? 1.2 : 2;
+        ctx.beginPath();
+        ctx.moveTo(rx[j], ry[j]);
+        ctx.lineTo(rx[j + 1], ry[j + 1]);
+        ctx.stroke();
+      }
+    }
+
+    var lastC = -1;
+    for (var i = 0; i < N; i++) {
+      var zz = sz[i];
+      if ((zz > 0) !== back) continue;
+      var p = pts[i];
+      if (p.c !== lastC) { ctx.fillStyle = cols[p.c]; lastC = p.c; }
+      var depth = clamp(0.5 - zz / (R * 2.2), 0.08, 1);
+      var tw = 0.8 + 0.2 * Math.sin(time * 2.2 + p.ph);
+      var a = depth * tw;
+      var rr = p.s * sk[i] * 1.3;
+      if (p.s > 1.1) {
+        ctx.globalAlpha = Math.min(1, a * 0.38);
+        ctx.beginPath();
+        ctx.arc(sx[i], sy[i], rr * 3.8, 0, TAU);
+        ctx.fill();
+      }
+      ctx.globalAlpha = Math.min(1, a * 1.4);
+      ctx.beginPath();
+      ctx.arc(sx[i], sy[i], rr, 0, TAU);
+      ctx.fill();
+    }
+
+    for (var s = 0; s < NS; s++) {
+      var c = ringDefs[s % 3].c;
+      for (var m = 0; m < TR; m++) {
+        var idx = s * TR + m;
+        if ((satZ[idx] > 0) !== back) continue;
+        var fade = 1 - m / TR;
+        var dp = clamp(0.55 - satZ[idx] / (R * 2.4), 0.2, 1);
+        ctx.fillStyle = cols[c];
+        if (m === 0) {
+          ctx.globalAlpha = 0.55 * dp;
+          ctx.beginPath(); ctx.arc(satX[idx], satY[idx], 18 * satK[idx], 0, TAU); ctx.fill();
+          ctx.globalAlpha = dp;
+          ctx.beginPath(); ctx.arc(satX[idx], satY[idx], 3.4 * satK[idx], 0, TAU); ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.globalAlpha = dp * 0.9;
+          ctx.beginPath(); ctx.arc(satX[idx], satY[idx], 1.4 * satK[idx], 0, TAU); ctx.fill();
+        } else {
+          ctx.globalAlpha = fade * 0.7 * dp;
+          ctx.beginPath(); ctx.arc(satX[idx], satY[idx], (2.6 * fade + 0.4) * satK[idx], 0, TAU); ctx.fill();
+        }
+      }
+    }
+  }
+
+  function drawCore() {
+    ctx.globalCompositeOperation = "lighter";
+    var body = ctx.createRadialGradient(midX - R * 0.25, midY - R * 0.3, R * 0.05, midX, midY, R * 1.02);
+    body.addColorStop(0, "rgba(255,190,90,0.38)");
+    body.addColorStop(0.55, "rgba(247,147,26,0.16)");
+    body.addColorStop(1, "rgba(255,107,0,0.04)");
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = body;
+    ctx.beginPath(); ctx.arc(midX, midY, R * 1.02, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 0.55;
+    ctx.strokeStyle = "#F7931A";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(midX, midY, R * 1.02, 0, TAU); ctx.stroke();
+    ctx.globalCompositeOperation = "source-over";
+
+    var s = R * 0.36;
+    var a = time * 0.8;
+    var ca = Math.cos(a), sa = Math.sin(a);
+    for (var i = 0; i < 6; i++) {
+      var v = coreVerts[i];
+      var x = v[0] * s, y = v[1] * s, z = v[2] * s;
+      project(x * ca + z * sa, y, -x * sa + z * ca);
+      coreX[i] = P.x; coreY[i] = P.y;
+    }
+    ctx.strokeStyle = "#F5F5F7";
+    ctx.lineWidth = 1.4;
+    ctx.globalAlpha = 0.95;
+    ctx.beginPath();
+    for (var i2 = 0; i2 < 6; i2++) {
+      for (var j = i2 + 1; j < 6; j++) {
+        if ((i2 >> 1) === (j >> 1)) continue;
+        ctx.moveTo(coreX[i2], coreY[i2]);
+        ctx.lineTo(coreX[j], coreY[j]);
+      }
+    }
+    ctx.stroke();
+    ctx.fillStyle = "#F7931A";
+    ctx.globalAlpha = 0.9;
+    for (var i3 = 0; i3 < 6; i3++) ctx.fillRect(coreX[i3] - 1.5, coreY[i3] - 1.5, 3, 3);
+
+    ctx.save();
+    ctx.globalAlpha = 0.28;
+    ctx.strokeStyle = "#F7931A";
+    ctx.setLineDash([2, 7]);
+    ctx.beginPath(); ctx.arc(midX, midY, R * 0.52, 0, TAU); ctx.stroke();
+    ctx.restore();
+
+    var size = R * 0.62 * (1 + Math.sin(time * 1.6) * 0.02);
+    ctx.save();
+    ctx.globalAlpha = 1;
+    ctx.shadowColor = "rgba(255,107,0,0.9)";
+    ctx.shadowBlur = R * 0.5;
+    var gr = ctx.createLinearGradient(midX, midY - size / 2, midX, midY + size / 2);
+    gr.addColorStop(0, "#FFF0CF");
+    gr.addColorStop(0.5, "#F7931A");
+    gr.addColorStop(1, "#FF6B00");
+    ctx.fillStyle = gr;
+    ctx.font = "800 " + size + "px Syne, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    var mt = ctx.measureText("B");
+    var asc = mt.actualBoundingBoxAscent || size * 0.7;
+    var base = midY + asc / 2;
+    ctx.fillText("B", midX, base);
+    ctx.fillText("B", midX, base);
+    var tick = Math.max(2, size * 0.075);
+    var tH = size * 0.17;
+    var left = midX - mt.width / 2;
+    var xs = [left + mt.width * 0.36, left + mt.width * 0.6];
+    for (var q = 0; q < xs.length; q++) {
+      ctx.fillRect(xs[q] - tick / 2, base - asc - tH, tick, tH + 1);
+      ctx.fillRect(xs[q] - tick / 2, base - 1, tick, tH + 1);
+    }
+    ctx.restore();
+  }
+
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    var dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    time += dt;
+
+    var targetBoost = ptr.down ? 3 : ptr.inside ? 1.4 : 0;
+    boost += (targetBoost - boost) * Math.min(1, dt * 3.5);
+    var vel = 0.2 + boost * 0.4;
+    rotY += vel * dt * motionScale;
+    orbit += (0.55 + boost * 1.3) * dt * motionScale;
+
+    var tx = ptr.inside ? ((ptr.y - midY) / h) * 0.9 : 0.22 + Math.sin(time * 0.35) * 0.06;
+    var ty = ptr.inside ? ((ptr.x - midX) / w) * 1.1 : 0;
+    tiltX += (tx - tiltX) * Math.min(1, dt * 4);
+    offY += (ty - offY) * Math.min(1, dt * 4);
+
+    var ay = rotY + offY;
+    cY = Math.cos(ay); sY = Math.sin(ay); cX = Math.cos(tiltX); sX = Math.sin(tiltX);
+
+    var pr = R * 0.62, pr2 = pr * pr, sc = R / 260, damp = Math.max(0, 1 - 5 * dt);
+    for (var i = 0; i < N; i++) {
+      var p = pts[i];
+      project(p.ux * R, p.uy * R, p.uz * R);
+      if (ptr.inside && !reduce) {
+        var dx = P.x - ptr.x, dy = P.y - ptr.y, d2 = dx * dx + dy * dy;
+        if (d2 < pr2 && d2 > 1) {
+          var dd = Math.sqrt(d2), f = 1 - dd / pr;
+          var str = (ptr.down ? -1500 : 900) * f * f * sc;
+          p.vx += (dx / dd) * str * dt;
+          p.vy += (dy / dd) * str * dt;
+        }
+      }
+      p.vx += -p.ox * 12 * dt;
+      p.vy += -p.oy * 12 * dt;
+      p.vx *= damp; p.vy *= damp;
+      p.ox += p.vx * dt; p.oy += p.vy * dt;
+      sx[i] = P.x + p.ox; sy[i] = P.y + p.oy; sz[i] = P.z; sk[i] = P.k;
+    }
+
+    for (var ri = 0; ri < ringDefs.length; ri++) {
+      var b = ringBase[ri];
+      for (var j = 0; j <= SEG; j++) {
+        project(b[j * 3] * R, b[j * 3 + 1] * R, b[j * 3 + 2] * R);
+        ringX[ri][j] = P.x; ringY[ri][j] = P.y; ringZ[ri][j] = P.z;
+      }
+    }
+
+    for (var s = 0; s < NS; s++) {
+      var d = ringDefs[s % 3];
+      var ang = orbit * d.spin * 2.2 + (s < 3 ? 0 : Math.PI);
+      var dir = d.spin > 0 ? 1 : -1;
+      for (var m = 0; m < TR; m++) {
+        var rp = ringPoint(d, ang - m * 0.075 * dir);
+        project(rp[0] * R, rp[1] * R, rp[2] * R);
+        var idx = s * TR + m;
+        satX[idx] = P.x; satY[idx] = P.y; satZ[idx] = P.z; satK[idx] = P.k;
+      }
+    }
+
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.globalCompositeOperation = "lighter";
+    var g = ctx.createRadialGradient(midX, midY, 0, midX, midY, R * 1.9);
+    g.addColorStop(0, "rgba(255,120,10,0.60)");
+    g.addColorStop(0.35, "rgba(247,147,26,0.24)");
+    g.addColorStop(1, "rgba(247,147,26,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    var g2 = ctx.createRadialGradient(midX, midY, 0, midX, midY, R * 1.05);
+    g2.addColorStop(0, "rgba(255,226,168,0.35)");
+    g2.addColorStop(0.5, "rgba(247,147,26,0.18)");
+    g2.addColorStop(1, "rgba(247,147,26,0)");
+    ctx.fillStyle = g2;
+    ctx.fillRect(0, 0, w, h);
+
+    drawSide(true);
+    drawCore();
+    drawSide(false);
+
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+
+    hudT += dt;
+    if (hudT > 0.15) {
+      hudT = 0;
+      if (velEl) velEl.textContent = (vel / 0.2).toFixed(2) + "x";
+      if (stateEl) stateEl.textContent = ptr.down ? "ENTANGLED" : ptr.inside ? "OBSERVED" : "STABLE";
+    }
+  }
+
+  function start() { if (running) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
+  function stop() { running = false; cancelAnimationFrame(raf); }
+
+  resize();
+  if ("ResizeObserver" in window) new ResizeObserver(resize).observe(wrap);
+  else window.addEventListener("resize", resize);
+
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      if (entries[0] && entries[0].isIntersecting) start(); else stop();
+    }, { threshold: 0 }).observe(wrap);
+  } else { start(); }
+
+  window.addEventListener("pointermove", onMove, { passive: true });
+  window.addEventListener("pointerdown", onDown, { passive: true });
+  window.addEventListener("pointerup", onUp, { passive: true });
+  window.addEventListener("pointercancel", onUp, { passive: true });
+  document.documentElement.addEventListener("pointerleave", onLeave);
+
+  if (document.fonts && document.fonts.load) {
+    document.fonts.load("800 40px Syne").then(resize).catch(function () {});
+  }
+})();
+</script>
+</body>
+</html>
